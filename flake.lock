@@ -1,27 +1,5 @@
 {
   "nodes": {
-    "ciel": {
-      "inputs": {
-        "nix-eda": [
-          "librelane",
-          "nix-eda"
-        ]
-      },
-      "locked": {
-        "lastModified": 1780932696,
-        "narHash": "sha256-EDXsR2cBU8+Z4h/Pkac5An9/TVI9LkZqLB3xAjrQq78=",
-        "owner": "fossi-foundation",
-        "repo": "ciel",
-        "rev": "64348a98fa8d07a20ad1f3c1183cf30d7d310055",
-        "type": "github"
-      },
-      "original": {
-        "owner": "fossi-foundation",
-        "ref": "2.5.0",
-        "repo": "ciel",
-        "type": "github"
-      }
-    },
     "devshell": {
       "inputs": {
         "nixpkgs": [
@@ -31,11 +9,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1768818222,
-        "narHash": "sha256-460jc0+CZfyaO8+w8JNtlClB2n4ui1RbHfPTLkpwhU8=",
+        "lastModified": 1791918082,
+        "narHash": "sha256-oN9JrhRfHa7MUTdUq+11dHn7u0Z4WfEA4mhzBq0/zoQ=",
         "owner": "numtide",
         "repo": "devshell",
-        "rev": "255a2b1725a20d060f566e4755dbf571bbbb5f76",
+        "rev": "9e29c63dde99a2d80c94b3d024c9768c01544558",
         "type": "github"
       },
       "original": {
@@ -45,37 +23,38 @@
       }
     },
     "flake-compat": {
+      "flake": false,
       "locked": {
-        "lastModified": 1733328505,
-        "narHash": "sha256-NeCCThCEP3eCl2l/+27kNNK7QrwZB1IJCrXfrbv5oqU=",
-        "rev": "ff81ac966bb2cae68946d5ed5fc4994f96d0ffec",
-        "revCount": 69,
-        "type": "tarball",
-        "url": "https://api.flakehub.com/f/pinned/edolstra/flake-compat/1.1.0/01948eb7-9cba-704f-bbf3-3fa956735b52/source.tar.gz"
+        "lastModified": 1767039857,
+        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+        "type": "github"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://flakehub.com/f/edolstra/flake-compat/1.tar.gz"
+        "owner": "NixOS",
+        "repo": "flake-compat",
+        "type": "github"
       }
     },
     "librelane": {
       "inputs": {
-        "ciel": "ciel",
         "devshell": "devshell",
         "flake-compat": "flake-compat",
         "nix-eda": "nix-eda"
       },
       "locked": {
-        "lastModified": 1782061444,
-        "narHash": "sha256-/+3xPN5Imm2UyDQ5qPrCIs7v0D1BVLPo7IGNlHQtJjo=",
+        "lastModified": 1796648862,
+        "narHash": "sha256-/kUbTxU4p3cLfMnHr0e+ULQZTy1stAXG3vzRGC9dpgM=",
         "owner": "librelane",
         "repo": "librelane",
-        "rev": "f18a07aabb2dd3d6a7e3acc8c3b3621baa784a08",
+        "rev": "ad205bb27222391ad14740d71046f26e6fab5535",
         "type": "github"
       },
       "original": {
         "owner": "librelane",
-        "ref": "dev",
+        "ref": "3.1.0rc1",
         "repo": "librelane",
         "type": "github"
       }
@@ -85,32 +64,32 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1780909493,
-        "narHash": "sha256-DI5j5e387Otx7KQFjaGR4iXOl4+h0s5aR/HXo28cbhU=",
+        "lastModified": 1796234340,
+        "narHash": "sha256-aQQ1+iuk7FgWGTMvp5sYyxMGkvjKoKoIYlu8emcnLSo=",
         "owner": "fossi-foundation",
         "repo": "nix-eda",
-        "rev": "ebee72ea782641c04291dfa4cdcb560d22047bab",
+        "rev": "c5fbb79555008ea7d14fd34c0dcc8d48d5a8a239",
         "type": "github"
       },
       "original": {
         "owner": "fossi-foundation",
-        "ref": "6.24.0",
+        "ref": "8.0.0",
         "repo": "nix-eda",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1766201043,
-        "narHash": "sha256-eplAP+rorKKd0gNjV3rA6+0WMzb1X1i16F5m5pASnjA=",
+        "lastModified": 1796009367,
+        "narHash": "sha256-gxzydX7Fzv05DYABur5VB/qZtNrj6lEris2qdD2IuaE=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "b3aad468604d3e488d627c0b43984eb60e75e782",
+        "rev": "8ffbc60b79e394393670d18a3c9a6b3d72aac6eb",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-25.11",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }

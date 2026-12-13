@@ -8,7 +8,7 @@ on:
       - "**"
     tags-ignore:
       - "**"
-  # don't runs on all PRs but only on manual dispatch
+  # Runs on all PRs
   pull_request:
   # Manual Dispatch
   workflow_dispatch:
@@ -65,6 +65,8 @@ jobs:
           remove-codeql: "true"
           remove-docker-images: "true"
       - uses: actions/checkout@v6
+        with:
+           submodules: recursive
       - name: Setup Nix
         uses: ./.github/actions/setup_nix
         with:
@@ -79,12 +81,6 @@ jobs:
         run: |
           sudo du -hs /nix/store/* | sort -h | tail -n 10
           sudo tree /nix/store/*-librelane || true
-      - name: Configure submodules to HTTP
-        run: |
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
-      - name: Pull Submodules 
-        run: |
-          git submodule update --init --recursive
       - name: Clone the PDK
         run: |
           nix develop --command make clone-pdk
@@ -93,7 +89,7 @@ jobs:
           nix develop --command make sim
           # cocotb also returns 0 upon failure
           # check the simulation results
-          ! grep failure cocotb/sim_build/results.xml
+          grep 'errors="0" failures="0"' cocotb/sim_build/results.xml
       - name: Implement the Chip
         if: success() || failure()
         run: |
@@ -125,4 +121,4 @@ jobs:
           nix develop --command make sim-gl
           # cocotb also returns 0 upon failure
           # check the simulation results
-          ! grep failure cocotb/sim_build/results.xml
+          grep 'errors="0" failures="0"' cocotb/sim_build/results.xml
