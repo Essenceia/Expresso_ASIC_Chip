@@ -2,10 +2,13 @@
 
 Fully open source Ethernet focused ASIC chip featuring a 
 100Mbps capable cut-through, unmanaged, Ethernet switch. 
-This full chip is designed for the second run of [wafer.space](https://wafer.space/), 
-targetting the Global Foundaries 180 nm process (`gf180mcu`), using the [open source `gf180mcuD` PDK](https://gf180mcu-pdk.readthedocs.io/en/latest/). 
+This fully open source chip was sponsored by [wafer.space](https://wafer.space/) 
+and is part of their second multi-project wafer run. I am deeply grateful for their 
+support and this chip might not have existed without them. 
 
-This is the defaulf and prefered 1.94mm × 2.53mm floorplan configuration, targetting a package with 56 pads as well as the smallest `0p5x0p5` wafer.space slot.
+This full chip is targeting the Global Foundries 180 nm process (`gf180mcu`), using the [open source `gf180mcuD` PDK](https://gf180mcu-pdk.readthedocs.io/en/latest/). 
+
+This is the default and preferred 1.94mm × 2.53mm floorplan configuration, targeting a package with 56 pads as well as the smallest `0p5x0p5` wafer.space slot.
 
 ![floorplan](docs/chip_pretty.png) 
 
@@ -22,12 +25,7 @@ Features:
 
 ## Coffee-shop family 
 
-This full chip ties together in a single package multiple projects that are all part of larger family of open-source Ethernet connected IP: 
-- [`coffeepot` first generation switch.](https://github.com/Essenceia/ethernet_switch_asic) - included 
-- [`teapot` Ethernet wrapper for building network connected accelerators.](https://github.com/Essenceia/Teapot)
-- [`coldbrew` Ethernet connected beacon for broadcasting an ethernet frame with an uptime count until the heat death of the universe.](https://github.com/Essenceia/Until_Heat_Death_Do_Us_Part) - included
-
-These IP's have been scalled up to make the best use of a full chip tapeout, checkout the `src/` folder where the submodules live to see the version of the IP is being used.  
+This ASIC is part of a larger project to build fully open-source Ethernet equipement called the [Coffee-shop project](https://github.com/Essenceia/Coffee_Shop_Project).
 
 ## Pinouts 
 
@@ -44,11 +42,40 @@ no additional changes are needed. All output pins are also pull down.
 
 ### External PHY chip 
 
-The pin mapping on this `0p5x0p5` slot was specifically designed for unbostructed routing on the pcb between this ASIC and the LAN8720A chip. 
+The pin mapping on this `0p5x0p5` slot was specifically designed for unobstructed routing on the pcb between this ASIC and the LAN8720A chip. 
 
 ![lan](/docs/lan8720a_pinout.png) 
 
-(P.S: Although it might sound at first like narrow targetting of a single part this mapping would also be compatible with the parts like the `KSZ8081RNA/RND`.)
+Although it might sound at first like narrow targeting of a single part this mapping would also be compatible with the other RMII parts like the `KSZ8081RNA/RND`.
+
+## Future improvements 
+
+This is chip is part of a larger ongoing project to develop fully open source ethernet focused ASICs. 
+Future improvements will be focused on working towards a more powerfull and larger version of the switch. 
+
+Short-term changes: 
+- Refactor shared Ethernet IP into a seperate library 
+- Add formal validation framework
+
+Mid-term changes: 
+- design custom FPGA board for accurate device emulation
+- design experimental developpement board with FPGA and final chip support
+- design final PCB
+- Expand to 76 pad version 
+- Expand to more ethernet ports 6-8
+- Add perf counters and expose said counters over JTAG
+- Expand the number of routing entries
+- Add cute GDS art to corners 
+
+Longer-term changes: 
+- Integrate analog ethernet PHY into the chip
+- Target higher Ethernet bandwidths 
+
+## AI Policy 
+
+No AI was used by me in the development of this chip. 
+
+All code and design decisions are, and will remain, entirely human made. 
 
 ## Credits
 
