@@ -84,6 +84,7 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
 set ::env(INPUT_PHY_CLK) $clock_port 
 
 # Shared pin timing, all input pins and used output pins are used for the PHY 
+# prevents bugs where we forget to specify one RMII port ... 
 set ::env(PHY_RX_PINS) [get_ports {input_PAD[*]}]
 set ::env(PHY_TX_PINS) [get_ports {bidir_PAD[*]}]
 set ::env(OUTPUT_CLOCK_TX) $clock_port 
