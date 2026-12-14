@@ -59,6 +59,9 @@ LINTER_VLT: dir::../conf/waiver.vlt
 
 # STA, planning on running at 3v3 so checking relevant corners
 DEFAULT_CORNER: nom_tt_025C_3v30
+TIMING_VIOLATION_CORNERS: 
+- "*tt*"
+
 STA_CORNERS: 
 - nom_tt_025C_3v30
 - nom_ss_125C_3v00
