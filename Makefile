@@ -134,6 +134,13 @@ sim-view: ## View simulation waveforms in GTKWave
 	gtkwave cocotb/sim_build/chip_top.fst
 .PHONY: sim-view
 
+# pull final from remote workstation for post gl testing
+WORKSTATION:=gp@wh
+PNL_PATH:=~/asic/expresso/final/pnl/$(TOP).pnl.v
+pull-final:
+	scp $(WORKSTATION):$(PNL_PATH) $(PNL_PATH)
+.PHONY:pull-final
+
 # Lint
 PROJET_NAME := chip_core
 SRC_DIR := src
