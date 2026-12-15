@@ -72,14 +72,33 @@ wire [NUM_BIDIR_PADS-1:0] bidir_input_unused;
 // JTAG TAP
 localparam UREG_ADDR_W = 4; 
 localparam UREG_DATA_W = 16; 
-// boundary scan 
-wire bsc_shift, bsc_capture, bsc_update, bsc_mode, bsc_tdo; 
 // scan chain, todo
 wire sc_en, sc_tdi, sc_tdo; 
 // probe internal registers 
 wire [UREG_ADDR_W-1:0] ureg_addr; 
 wire [UREG_DATA_W-1:0] ureg_data; 
- 
+
+// boundary scan 
+wire bsc_shift, bsc_capture, bsc_update, bsc_mode, bsc_tdo; 
+wire [NUM_INPUT_PADS-1:0] input_post_bsc; 
+wire [NUM_BIDIR_PADS-1:0] bidir_pre_bsc; 
+
+wire [2:0] bsc_chain; 
+assign bsc_chain[0] = tdi_i; 
+
+bsc #(.W(NUM_INPUT_PADS)) m_eth_data_in(
+	.tck(tck),
+	.data_i(input_in), .data_o(input_post_bsc),
+	.scan_i(bsc_chain[0]), .scan_o(bsc_chain[1]),
+	.shift_i(bsc_shift), .capture_i(bsc_capture), .update_i(bsc_update), .mode_i(bsc_mode)
+); 
+bsc #(.W(NUM_BIDIR_PADS)) m_eth_data_out(
+	.tck(tck),
+	.data_i(bidir_pre_bsc), .data_o(bidir_out),
+	.scan_i(bsc_chain[1]), .scan_o(bsc_chain[2]),
+	.shift_i(bsc_shift), .capture_i(bsc_capture), .update_i(bsc_update), .mode_i(bsc_mode)
+); 
+assign bsc_tdo = bsc_chain[2];
 
 genvar i; 
 generate
@@ -88,9 +107,9 @@ generate
 		wire             phy_rx_v_next, phy_rx_v_dly;
 		wire             phy_rx_err_next, phy_rx_err_dly;
 		// in
-		assign phy_rx_next[PHY_W-1:0] = input_in[i*RMII_IN_W+PHY_W-1-:PHY_W];
-		assign phy_rx_v_next          = input_in[i*RMII_IN_W+2];
-		assign phy_rx_err_next        = input_in[i*RMII_IN_W+3];
+		assign phy_rx_next[PHY_W-1:0] = input_post_bsc[i*RMII_IN_W+PHY_W-1-:PHY_W];
+		assign phy_rx_v_next          = input_post_bsc[i*RMII_IN_W+2];
+		assign phy_rx_err_next        = input_post_bsc[i*RMII_IN_W+3];
 
 		`ifdef SCL_gf180mcu_fd_sc_mcu7t5v0
 		gf180mcu_fd_sc_mcu7t5v0__dlyb_1 m_dly_phy_rx_0(
@@ -123,8 +142,8 @@ generate
 	for(i = 0; i < PORT_CNT; i = i+1)begin: g_eth_pin_conn_out
 	
 		// out 
-		assign bidir_out[i*RMII_OUT_W+PHY_W-1-:PHY_W] = phy_tx[(i+1)*PHY_W-1-:PHY_W];
-		assign bidir_out[i*RMII_OUT_W+2]              = phy_tx_v[i];
+		assign bidir_pre_bsc[i*RMII_OUT_W+PHY_W-1-:PHY_W] = phy_tx[(i+1)*PHY_W-1-:PHY_W];
+		assign bidir_pre_bsc[i*RMII_OUT_W+2]              = phy_tx_v[i];
 
 		assign bidir_oe[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b1}};
 		assign bidir_ie[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}};
@@ -141,7 +160,7 @@ endgenerate
 localparam ETH_OUT_PADS_CNT = PORT_CNT*RMII_OUT_W;
 localparam UNUSED_BIDIR_PADS_CNT = NUM_BIDIR_PADS - ETH_OUT_PADS_CNT; 
 
-assign bidir_out[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT] = {UNUSED_BIDIR_PADS_CNT{1'b0}};
+assign bidir_pre_bsc[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT] = {UNUSED_BIDIR_PADS_CNT{1'b0}};
 assign bidir_oe[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b1}};
 assign bidir_cs[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b1}}; // slow slew, not that is matters for these
 assign bidir_sl[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b0}};
