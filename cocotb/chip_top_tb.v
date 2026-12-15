@@ -5,8 +5,11 @@
 
 module chip_top_tb;
 
-localparam NUM_INPUT_PADS  = `NUM_INPUT_PADS; 
-localparam NUM_BIDIR_PADS  = `NUM_BIDIR_PADS; 
+localparam NUM_JTAG_INPUT_PADS = 3;
+localparam NUM_JTAG_BIDIR_PADS = 1;
+
+localparam NUM_INPUT_PADS  = `NUM_INPUT_PADS - NUM_JTAG_INPUT_PADS; 
+localparam NUM_BIDIR_PADS  = `NUM_BIDIR_PADS - NUM_JTAG_BIDIR_PADS; 
 localparam NUM_ANALOG_PADS = `NUM_ANALOG_PADS;
 
 initial begin
