@@ -59,11 +59,17 @@ module chip_top #(
     inout  wire [NUM_INPUT_PADS-1:0] input_PAD,
     inout  wire [NUM_BIDIR_PADS-1:0] bidir_PAD,
     
-    inout  wire [NUM_ANALOG_PADS-1:0] analog_PAD
+    inout  wire [NUM_ANALOG_PADS-1:0] analog_PAD,
+
+	inout wire tck_PAD, 
+	inout wire tms_PAD, 
+	inout wire tdi_PAD, 
+	inout wire tdo_PAD
 );
 
     wire clk_PAD2CORE;
-    wire rst_n_PAD2CORE;
+    wire rst_n_async;
+    wire rst_n_sync;
     
     wire [NUM_INPUT_PADS-1:0] input_PAD2CORE;
     wire [NUM_INPUT_PADS-1:0] input_CORE2PAD_PU;
@@ -164,12 +170,17 @@ module chip_top #(
         .VSS    (VSS),
         `endif
     
-        .Y      (rst_n_PAD2CORE),
+        .Y      (rst_n_async),
         .PAD    (rst_n_PAD),
         
         .PU     (1'b0),
         .PD     (1'b0)
     );
+	sync_rst m_sync_rst(
+		.clk(clk_PAD2CORE), 
+		.rst_n_async_i(rst_n_async), 
+		.rst_n_o(rst_n_sync)
+	); 
 
     generate
     for (genvar i=0; i<NUM_INPUT_PADS; i++) begin : inputs
@@ -232,8 +243,60 @@ module chip_top #(
     end
     endgenerate
 
-    // Core design
+	// JTAG pads are pull-up
+	wire tck_PAD2CORE, tms_PAD2CORE, tdi_PAD2CORE, tdo_PAD2CORE;  
+    (* keep *)
+    `gf180mcu_xxx_io__in_s tck_pad (
+        `ifdef USE_POWER_PINS
+        .DVDD   (DVDD),
+        .DVSS   (DVSS),
+        .VDD    (VDD),
+        .VSS    (VSS),
+        `endif
+    
+        .Y      (tck_PAD2CORE),
+        .PAD    (tck_PAD),
+        
+        .PU     (1'b0),
+        .PD     (1'b0)
+    );
+   	// signal in: tms, tdi	 
+    (* keep *) `gf180mcu_xxx_io__in_c tms_pad (
+        `ifdef USE_POWER_PINS
+        .DVDD(DVDD), .DVSS(DVSS), .VDD(VDD), .VSS(VSS),
+        `endif
+        .Y  (tms_PAD2CORE),
+        .PAD(tms_PAD),
+        .PU (1'b1), 
+		.PD (1'b0));
+    (* keep *) `gf180mcu_xxx_io__in_c tdi_pad (
+        `ifdef USE_POWER_PINS
+        .DVDD(DVDD), .DVSS(DVSS), .VDD(VDD), .VSS(VSS),
+        `endif
+        .Y  (tdi_PAD2CORE),
+        .PAD(tdi_PAD),
+        .PU (1'b1), 
+		.PD (1'b0));
+	// signal out: tdo
+    (* keep *) `gf180mcu_xxx_io__bi_24t tdo_pad (
+        `ifdef USE_POWER_PINS
+        .DVDD(DVDD), .DVSS(DVSS), .VDD(VDD), .VSS(VSS),
+        `endif        
+   
+        .A   (tdo_PAD2CORE),
+        .OE  (1'b1),
+        .Y   (1'b0),
+        .PAD (tdo_PAD),
+        
+        .CS  (1'b0),//cmos
+        .SL  (1'b1),//slow
+        .IE  (1'b0),
 
+        .PU  (1'b0), // not using input functionality
+        .PD  (1'b0)
+    );
+	
+    // Core design
     chip_core #(
         .NUM_INPUT_PADS  (NUM_INPUT_PADS),
         .NUM_BIDIR_PADS  (NUM_BIDIR_PADS),
@@ -245,7 +308,7 @@ module chip_top #(
         `endif
     
         .clk        (clk_PAD2CORE),
-        .rst_n      (rst_n_PAD2CORE),
+        .rst_n      (rst_n_sync),
     
         .input_in   (input_PAD2CORE),
         .input_pu   (input_CORE2PAD_PU),
@@ -260,7 +323,12 @@ module chip_top #(
         .bidir_pu   (bidir_CORE2PAD_PU),
         .bidir_pd   (bidir_CORE2PAD_PD),
         
-        .analog     (analog_PAD)
+        .analog     (analog_PAD),
+
+		.tck(tck_PAD2CORE), 
+		.tms_i(tms_PAD2CORE), 
+		.tdi_i(tdi_PAD2CORE), 
+		.tdo_o(tdo_PAD2CORE)
     );
     
     // Do not remove, necessary for tapeout

@@ -45,7 +45,12 @@ module chip_core #(
     output wire [NUM_BIDIR_PADS-1:0] bidir_pu,   // Pull-up
     output wire [NUM_BIDIR_PADS-1:0] bidir_pd,   // Pull-down
 
-    inout  wire [NUM_ANALOG_PADS-1:0] analog  // Analog
+    inout  wire [NUM_ANALOG_PADS-1:0] analog,  // Analog
+
+	input  wire tck, 
+	input  wire tms_i, 
+	input  wire tdi_i, 
+	output wire tdo_o
 );
 /* Coffeepot 
 100Mbps Ethernet switch ASIC */ 
@@ -64,10 +69,23 @@ localparam RMII_OUT_W = 3;
 
 wire [NUM_BIDIR_PADS-1:0] bidir_input_unused; 
 
-genvar i; 
+// JTAG TAP
+localparam UREG_ADDR_W = 4; 
+localparam UREG_DATA_W = 16; 
 
+wire tck, tms, tdi, tdo; 
+// boundary scan 
+wire bsc_shift, bsc_capture, bsc_update, bsc_mode, bsc_tdo; 
+// scan chain, todo
+wire sc_en, sc_tdi, sc_tdo; 
+// probe internal registers 
+wire [UREG_ADDR_W-1:0] ureg_addr; 
+wire [UREG_DATA_W-1:0] ureg_data; 
+ 
+
+genvar i; 
 generate
-	for(i = 0; i < PORT_CNT ; i = i+1 )begin: g_coffeepot_pin_conn_in
+	for(i = 0; i < PORT_CNT ; i = i+1 )begin: g_eth_pin_conn_in
 		wire [PHY_W-1:0] phy_rx_next, phy_rx_dly;
 		wire             phy_rx_v_next, phy_rx_v_dly;
 		wire             phy_rx_err_next, phy_rx_err_dly;
@@ -104,16 +122,16 @@ generate
 endgenerate 
 
 generate 
-	for(i = 0; i < PORT_CNT; i = i+1)begin: g_coffeepot_pin_conn_out
+	for(i = 0; i < PORT_CNT; i = i+1)begin: g_eth_pin_conn_out
 	
 		// out 
 		assign bidir_out[i*RMII_OUT_W+PHY_W-1-:PHY_W] = phy_tx[(i+1)*PHY_W-1-:PHY_W];
 		assign bidir_out[i*RMII_OUT_W+2]              = phy_tx_v[i];
 
 		assign bidir_oe[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b1}};
-		assign bidir_cs[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}};
-		assign bidir_sl[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}};
 		assign bidir_ie[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}};
+		assign bidir_cs[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}}; // cmos
+		assign bidir_sl[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}}; // fast slew
 		assign bidir_pu[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b0}};
 		assign bidir_pd[(i+1)*RMII_OUT_W-1-:RMII_OUT_W] = {RMII_OUT_W{1'b1}};
 
@@ -122,12 +140,13 @@ generate
 endgenerate 
 
 // tie unused pins
-localparam OUT_PADS_CNT = PORT_CNT*RMII_OUT_W;
-localparam UNUSED_BIDIR_PADS_CNT = NUM_BIDIR_PADS - OUT_PADS_CNT; 
+localparam JTAG_OUT_PADS_CNT = 1;
+localparam ETH_OUT_PADS_CNT = PORT_CNT*RMII_OUT_W;
+localparam UNUSED_BIDIR_PADS_CNT = NUM_BIDIR_PADS - ETH_OUT_PADS_CNT - JTAG_OUT_PAD_CNT; 
 
 assign bidir_out[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT] = {UNUSED_BIDIR_PADS_CNT{1'b0}};
 assign bidir_oe[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b1}};
-assign bidir_cs[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b0}};
+assign bidir_cs[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b1}}; // slow slew, not that is matters for these
 assign bidir_sl[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b0}};
 assign bidir_ie[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b0}};
 assign bidir_pu[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b0}};
@@ -174,6 +193,35 @@ coldbrew #(.PHY_W(2), .HAS_TX_PHASE(0), .DEFAULT_MAC(COLDBREW_MAC)) m_coldbrew(
 
 	.phy_tx_v_o(phy_tx_v[PORT_CNT-1]),
 	.phy_tx_o(phy_tx[PHY_W*PORT_CNT-1-:PHY_W])
+);
+
+assign trst = ~rst_n; 
+
+jtag #(
+	.VERSION_NUM(4'h3),
+	.PART_NUM(16'hcafe),
+	.MANIFACTURE_ID(11'h6b),// <-- the joke continues 
+	.UREG_ADDR_W(UREG_ADDR_W),
+	.UREG_DATA_W(UREG_DATA_W)
+) m_jtag(
+	.tck_i(tck), 
+	.tms_i(tms_i),
+	.tdi_i(tdi_i), 
+	.trst_i(1'b0),
+	.tdo_o(tdo_o), 
+
+	.bsc_shift_o  (bsc_shift), 
+	.bsc_capture_o(bsc_capture), 
+	.bsc_update_o (bsc_update), 
+	.bsc_mode_o   (bsc_mode), 
+	.bsc_tdo_i    (bsc_tdo), 
+
+	.sc_en_o (sc_en), 
+	.sc_tdi_o(sc_tdi), 
+	.sc_tdo_i(sc_tdo), 
+	
+	.ureg_addr_o(ureg_addr), 
+	.ureg_data_i(ureg_data)
 );
 
 endmodule

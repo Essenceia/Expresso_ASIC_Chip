@@ -63,14 +63,14 @@ PAD_NORTH: [
 ]
 
 PAD_WEST: [
+    tck_pad,
+    tms_pad,
+    tdi_pad,
+    tdo_pad,
     "bidir\\[17\\].pad",
     "bidir\\[18\\].pad",
     "bidir\\[19\\].pad",
     "bidir\\[20\\].pad",
-    "bidir\\[21\\].pad",
-    "bidir\\[22\\].pad",
-    "bidir\\[23\\].pad",
-    "bidir\\[24\\].pad",
 
     "inputs\\[17\\].pad",
     "inputs\\[16\\].pad",
