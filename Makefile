@@ -146,6 +146,7 @@ PROJET_NAME := chip_core
 SRC_DIR := src
 COFFEEPOT_SRC_DIR := $(SRC_DIR)/coffeepot/src
 COLDBREW_SRC_DIR := $(SRC_DIR)/coldbrew/src
+JTAG_SRC_DIR := $(SRC_DIR)/jtag/src
 EXCLUDE_SRC := $(COLDBREW_SRC_DIR)/utils.v $(COLDBREW_SRC_DIR)/rmii.v $(COFFEEPOT_SRC_DIR)/tx_tt_buffer.v
 
 CONF := conf
@@ -153,7 +154,11 @@ WAIVER_FILE := waiver.vlt
 
 LINT_FLAGS := -Wall -Wpedantic -Ilib
 
-_entry_deps := $(SRC_DIR)/slot_defines.svh $(SRC_DIR)/chip_core.sv $(wildcard $(COFFEEPOT_SRC_DIR)/*.v) $(wildcard $(COLDBREW_SRC_DIR)/*.v) 
+_entry_deps := $(SRC_DIR)/slot_defines.svh $(SRC_DIR)/chip_core.sv 
+_entry_deps += $(wildcard $(COFFEEPOT_SRC_DIR)/*.v)
+_entry_deps += $(wildcard $(COLDBREW_SRC_DIR)/*.v) 
+_entry_deps += $(wildcard $(JTAG_SRC_DIR)/*.v) 
+
 entry_deps := $(filter-out $(EXCLUDE_SRC), $(_entry_deps))
 
 lint: $(entry_deps)

@@ -42,8 +42,10 @@ module chip_top #(
     parameter NUM_VSS_PADS = `NUM_VSS_PADS,
 
     // Signal pads
-    parameter NUM_INPUT_PADS = `NUM_INPUT_PADS,
-    parameter NUM_BIDIR_PADS = `NUM_BIDIR_PADS,
+	parameter NUM_JTAG_INPUT_PADS = 3,
+	parameter NUM_JTAG_BIDIR_PADS = 1,
+    parameter NUM_INPUT_PADS = `NUM_INPUT_PADS - NUM_JTAG_INPUT_PADS,
+    parameter NUM_BIDIR_PADS = `NUM_BIDIR_PADS - NUM_JTAG_BIDIR_PADS,
     parameter NUM_ANALOG_PADS = `NUM_ANALOG_PADS
     )(
     `ifdef USE_POWER_PINS

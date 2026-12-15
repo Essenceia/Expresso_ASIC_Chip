@@ -10,7 +10,7 @@ granted to use it to train any model.
 module chip_core #(
 `ifdef VERILATOR_LINT
     parameter NUM_INPUT_PADS = 20,
-    parameter NUM_BIDIR_PADS = 25,
+    parameter NUM_BIDIR_PADS = 21,
     parameter NUM_ANALOG_PADS = 1,
 `else
     parameter NUM_INPUT_PADS,
@@ -72,8 +72,6 @@ wire [NUM_BIDIR_PADS-1:0] bidir_input_unused;
 // JTAG TAP
 localparam UREG_ADDR_W = 4; 
 localparam UREG_DATA_W = 16; 
-
-wire tck, tms, tdi, tdo; 
 // boundary scan 
 wire bsc_shift, bsc_capture, bsc_update, bsc_mode, bsc_tdo; 
 // scan chain, todo
@@ -140,9 +138,8 @@ generate
 endgenerate 
 
 // tie unused pins
-localparam JTAG_OUT_PADS_CNT = 1;
 localparam ETH_OUT_PADS_CNT = PORT_CNT*RMII_OUT_W;
-localparam UNUSED_BIDIR_PADS_CNT = NUM_BIDIR_PADS - ETH_OUT_PADS_CNT - JTAG_OUT_PAD_CNT; 
+localparam UNUSED_BIDIR_PADS_CNT = NUM_BIDIR_PADS - ETH_OUT_PADS_CNT; 
 
 assign bidir_out[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT] = {UNUSED_BIDIR_PADS_CNT{1'b0}};
 assign bidir_oe[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT]  = {UNUSED_BIDIR_PADS_CNT{1'b1}};
@@ -195,8 +192,6 @@ coldbrew #(.PHY_W(2), .HAS_TX_PHASE(0), .DEFAULT_MAC(COLDBREW_MAC)) m_coldbrew(
 	.phy_tx_o(phy_tx[PHY_W*PORT_CNT-1-:PHY_W])
 );
 
-assign trst = ~rst_n; 
-
 jtag #(
 	.VERSION_NUM(4'h3),
 	.PART_NUM(16'hcafe),
@@ -204,11 +199,11 @@ jtag #(
 	.UREG_ADDR_W(UREG_ADDR_W),
 	.UREG_DATA_W(UREG_DATA_W)
 ) m_jtag(
-	.tck_i(tck), 
-	.tms_i(tms_i),
-	.tdi_i(tdi_i), 
-	.trst_i(1'b0),
-	.tdo_o(tdo_o), 
+	.tck_i (tck), 
+	.tms_i (tms_i),
+	.tdi_i (tdi_i), 
+	.trst_i(~rst_n),
+	.tdo_o (tdo_o), 
 
 	.bsc_shift_o  (bsc_shift), 
 	.bsc_capture_o(bsc_capture), 
