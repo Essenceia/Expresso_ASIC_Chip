@@ -280,6 +280,7 @@ module chip_top #(
 	    .PU (1'b1), 
 		.PD (1'b0));
 	// signal out: tdo
+	wire tdo_pad_bidir_in_unused; 
 	(* keep *) `gf180mcu_xxx_io__bi_24t tdo_pad (
 	    `ifdef USE_POWER_PINS
 	    .DVDD(DVDD), .DVSS(DVSS), .VDD(VDD), .VSS(VSS),
@@ -287,7 +288,7 @@ module chip_top #(
    
 	    .A   (tdo_PAD2CORE),
 	    .OE  (1'b1),
-	    .Y   (1'b0),
+	    .Y   (tdo_pad_bidir_in_unused),
 	    .PAD (tdo_PAD),
 	    
 	    .CS  (1'b0),//cmos
