@@ -1,0 +1,20 @@
+/* 
+Copyright 2023, Julia Desmazes 
+
+Sync async rst signal 
+*/
+ 
+module sync_rst (
+    input  wire clk,
+    input  wire rst_n_async_i,
+    output wire rst_n_o
+);
+(* ASYNC_REG = "TRUE" *)reg [1:0] sync_q;
+
+always @(posedge clk or negedge rst_n_async_i) begin
+  if (~rst_n_async_o) sync_q <= 2'b00;
+  else sync_q <= {sync_q[0], 1'b1};
+end
+
+assign rst_n_o = sync_q[1];
+endmodule
