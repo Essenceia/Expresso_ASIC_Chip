@@ -9,13 +9,13 @@ granted to use it to train any model.
 
 module chip_core #(
 `ifdef VERILATOR_LINT
-    parameter NUM_INPUT_PADS = 20,
-    parameter NUM_BIDIR_PADS = 21,
-    parameter NUM_ANALOG_PADS = 1,
+	parameter NUM_INPUT_PADS = 20,
+	parameter NUM_BIDIR_PADS = 21,
+	parameter NUM_ANALOG_PADS = 1,
 `else
-    parameter NUM_INPUT_PADS,
-    parameter NUM_BIDIR_PADS,
-    parameter NUM_ANALOG_PADS,
+	parameter NUM_INPUT_PADS,
+	parameter NUM_BIDIR_PADS,
+	parameter NUM_ANALOG_PADS,
 `endif
 	localparam PORT_CNT        = 5, // total port cnd
 	localparam SWITCH_PORT_CNT = PORT_CNT - 1,
@@ -23,29 +23,29 @@ module chip_core #(
 
 	localparam MAC_W = 48,
 	parameter [MAC_W-1:0] COLDBREW_MAC = 48'h0090CF00CAFE 
-    )(
-    `ifdef USE_POWER_PINS
-    inout  wire VDD,
-    inout  wire VSS,
-    `endif
-    
-    input  wire clk,       // clock
-    input  wire rst_n,     // reset (active low)
-    
-    input  wire [NUM_INPUT_PADS-1:0] input_in,   // Input value
-    output wire [NUM_INPUT_PADS-1:0] input_pu,   // Pull-up
-    output wire [NUM_INPUT_PADS-1:0] input_pd,   // Pull-down
+	)(
+	`ifdef USE_POWER_PINS
+	inout  wire VDD,
+	inout  wire VSS,
+	`endif
+	
+	input  wire clk,       // clock
+	input  wire rst_n,     // reset (active low)
+	
+	input  wire [NUM_INPUT_PADS-1:0] input_in,   // Input value
+	output wire [NUM_INPUT_PADS-1:0] input_pu,   // Pull-up
+	output wire [NUM_INPUT_PADS-1:0] input_pd,   // Pull-down
 
-    input  wire [NUM_BIDIR_PADS-1:0] bidir_in,   // Input value
-    output wire [NUM_BIDIR_PADS-1:0] bidir_out,  // Output value
-    output wire [NUM_BIDIR_PADS-1:0] bidir_oe,   // Output enable
-    output wire [NUM_BIDIR_PADS-1:0] bidir_cs,   // Input type (0=CMOS Buffer, 1=Schmitt Trigger)
-    output wire [NUM_BIDIR_PADS-1:0] bidir_sl,   // Slew rate (0=fast, 1=slow)
-    output wire [NUM_BIDIR_PADS-1:0] bidir_ie,   // Input enable
-    output wire [NUM_BIDIR_PADS-1:0] bidir_pu,   // Pull-up
-    output wire [NUM_BIDIR_PADS-1:0] bidir_pd,   // Pull-down
+	input  wire [NUM_BIDIR_PADS-1:0] bidir_in,   // Input value
+	output wire [NUM_BIDIR_PADS-1:0] bidir_out,  // Output value
+	output wire [NUM_BIDIR_PADS-1:0] bidir_oe,   // Output enable
+	output wire [NUM_BIDIR_PADS-1:0] bidir_cs,   // Input type (0=CMOS Buffer, 1=Schmitt Trigger)
+	output wire [NUM_BIDIR_PADS-1:0] bidir_sl,   // Slew rate (0=fast, 1=slow)
+	output wire [NUM_BIDIR_PADS-1:0] bidir_ie,   // Input enable
+	output wire [NUM_BIDIR_PADS-1:0] bidir_pu,   // Pull-up
+	output wire [NUM_BIDIR_PADS-1:0] bidir_pd,   // Pull-down
 
-    inout  wire [NUM_ANALOG_PADS-1:0] analog,  // Analog
+	inout  wire [NUM_ANALOG_PADS-1:0] analog,  // Analog
 
 	input  wire tck, 
 	input  wire tms_i, 
@@ -156,8 +156,8 @@ assign bidir_input_unused[NUM_BIDIR_PADS-1-:UNUSED_BIDIR_PADS_CNT] = bidir_in[NU
 wire rst_n_dly;
 `ifdef SCL_gf180mcu_fd_sc_mcu7t5v0
 gf180mcu_fd_sc_mcu7t5v0__dlyb_1 m_dly_rst_n(
-        .I(rst_n),
-        .Z(rst_n_dly)
+	    .I(rst_n),
+	    .Z(rst_n_dly)
 );
 `else
 assign rst_n_dly = rst_n; 
