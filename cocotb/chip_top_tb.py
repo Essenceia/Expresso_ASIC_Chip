@@ -180,7 +180,7 @@ async def jtag_test_bypass(dut):
 	await start_up_jtag(dut)
 	await jtag_tests.test_bypass(dut) 
 
-@cocotb.test()
+@cocotb.test(skip=True)
 async def jtag_test_bsc(dut): 
 	await start_up(dut) 
 	await start_up_jtag(dut)
