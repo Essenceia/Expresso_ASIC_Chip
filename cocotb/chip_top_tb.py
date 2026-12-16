@@ -47,6 +47,8 @@ import coldbrew_tests
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src/jtag/test"))
 import jtag_tests 
 
+import metric_tests
+
 async def set_defaults(dut):
 	dut.input_PAD.value = 0
 
@@ -206,7 +208,7 @@ async def jtag_metrics_simple(dut):
 	await start_up(dut)
 	await start_up_jtag(dut)
 	set_phy_rx_idle(dut) 
-	await jtag_tests.test_metrics_simple(dut)
+	await metric_tests.test_metrics_simple(dut)
 
 def chip_top_runner():
 
