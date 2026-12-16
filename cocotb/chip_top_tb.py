@@ -32,6 +32,10 @@ CLK_PERIOD=20
 TCK_PERIOD=250 
 TCK_UNIT="ns" 
 
+JTAG_TAP_PART_ID_V = 0x3 
+JTAG_TAP_PART_ID_P = 0xcafe
+JTAG_TAP_PART_ID_M = 0x6b
+ 
 import time
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src/coffeepot/test"))
@@ -172,7 +176,7 @@ async def start_up_jtag(dut):
 async def jtag_test_idcode(dut): 
 	await start_up(dut)
 	await start_up_jtag(dut) 
-	await jtag_tests.test_idcode(dut, exp_v = 0x3, exp_p = 0xcafe, exp_m = 0x6b) 
+	await jtag_tests.test_idcode(dut, exp_v = JTAG_TAP_PART_ID_V, exp_p = JTAG_TAP_PART_ID_P, exp_m = JTAG_TAP_PART_ID_M) 
 
 @cocotb.test(skip=True if GATES else False)
 async def jtag_test_bypass(dut): 
@@ -180,12 +184,17 @@ async def jtag_test_bypass(dut):
 	await start_up_jtag(dut)
 	await jtag_tests.test_bypass(dut) 
 
-@cocotb.test(skip=True)
+@cocotb.test(skip=True if GATES else False)
 async def jtag_test_bsc(dut): 
 	await start_up(dut) 
 	await start_up_jtag(dut)
 	await jtag_tests.test_bsc(dut) 
 
+@cocotb.test(skip=True if GATES else False)
+async def jtag_random(dut):
+	await start_up(dut) 
+	await start_up_jtag(dut) 
+	await jtag_tests.test_random(dut, exp_v = JTAG_TAP_PART_ID_V, exp_p = JTAG_TAP_PART_ID_P, exp_m = JTAG_TAP_PART_ID_M) 
 
 def chip_top_runner():
 
