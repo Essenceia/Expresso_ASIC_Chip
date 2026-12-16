@@ -174,6 +174,12 @@ async def jtag_test_idcode(dut):
 	await start_up_jtag(dut) 
 	await jtag_tests.test_idcode(dut, exp_v = 0x3, exp_p = 0xcafe, exp_m = 0x6b) 
 
+@cocotb.test()
+async def jtag_test_bypass(dut): 
+	await start_up(dut) 
+	await start_up_jtag(dut)
+	await jtag_tests.test_bypass(dut) 
+
 def chip_top_runner():
 
 	proj_path = Path(__file__).resolve().parent
