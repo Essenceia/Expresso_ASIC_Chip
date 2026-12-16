@@ -18,7 +18,7 @@ pdk = os.getenv("PDK", "gf180mcuD")
 scl = os.getenv("SCL", "gf180mcu_fd_sc_mcu7t5v0")
 pad = os.getenv("PAD", "gf180mcu_fd_io")
 sram = os.getenv("SRAM", "gf180mcu_fd_ip_sram")
-slot = os.getenv("SLOT", "1x1")
+slot = os.getenv("SLOT", "0p5x0p5")
 WAVES = os.getenv("WAVES", "1").lower() in ("true", "yes", "1")
 
 hdl_toplevel = "chip_top"
@@ -29,6 +29,9 @@ PHY_NUM = 5
 CLK_UNIT="ns"
 CLK_PERIOD=20
 
+TCK_PERIOD=250 
+TCK_UNIT="ns" 
+
 import time
 import sys
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src/coffeepot/test"))
@@ -37,7 +40,8 @@ import coffeepot_tests
 sys.path.append(os.path.join(os.path.dirname(__file__), "../src/coldbrew/test"))
 import coldbrew_tests
 
-# todo jtag 
+sys.path.append(os.path.join(os.path.dirname(__file__), "../src/jtag/test"))
+import jtag_tests 
 
 async def set_defaults(dut):
 	dut.input_PAD.value = 0
@@ -49,6 +53,11 @@ async def enable_power(dut):
 async def start_clock(dut):
 	clock = Clock(dut.clk, CLK_PERIOD, CLK_UNIT)
 	return cocotb.start_soon(clock.start()) 
+
+async def start_jtag_clock(dut):
+	tck = Clock(dut.tck, TCK_PERIOD, TCK_UNIT)
+	return cocotb.start_soon(tck.start()) 
+
 
 def set_random_seed():
 	if "SEED" in os.environ:
@@ -78,31 +87,6 @@ async def start_up(dut):
 	dut.rst_n.value = 1
 	await ClockCycles(dut.clk, 20)
 	set_random_seed()
-
-@cocotb.test()
-async def test_counter(dut):
-	"""Run the counter test"""
-
-	# Create a logger for this testbench
-	logger = logging.getLogger("my_testbench")
-
-	logger.info("Startup sequence...")
-
-	# Start up
-	await start_up(dut)
-
-	logger.info("Running the test...")
-
-	# Wait for some time...
-	await ClockCycles(dut.clk, 10)
-
-   # Start the counter by setting all inputs to 1
-	dut.input_PAD.value = 0
-
-	# Wait for a number of clock cycles
-	await ClockCycles(dut.clk, 100)
-
-	logger.info("Done!")
 
 # Coffeepot (switch) tb's 
 
@@ -177,6 +161,12 @@ async def coldbrew_update_eth_config(dut):
 	coldbrew_module = dut.chip_top.i_chip_core.m_coldbrew
 	await coldbrew_tests.update_eth_config_sequence(dut, coldbrew_module, phy_idx = coldbrew_phy)
 
+# JTAG TAP test
+@cocotb.test()
+async def jtag_test_idcode(dut): 
+	await start_up(dut)
+	await start_jtag_clock(dut) 
+	await jtag_tests.test_idcode(dut) 
 
 def chip_top_runner():
 
