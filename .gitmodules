@@ -4,3 +4,6 @@
 [submodule "src/coldbrew"]
 	path = src/coldbrew
 	url = git@github.com:Essenceia/Until_Heat_Death_Do_Us_Part.git
+[submodule "src/jtag"]
+	path = src/jtag
+	url = git@github.com:Essenceia/jtag.git

@@ -5,6 +5,9 @@
 
 module chip_top_tb;
 
+localparam NUM_JTAG_INPUT_PADS = 3;
+localparam NUM_JTAG_BIDIR_PADS = 1;
+
 localparam NUM_INPUT_PADS  = `NUM_INPUT_PADS; 
 localparam NUM_BIDIR_PADS  = `NUM_BIDIR_PADS; 
 localparam NUM_ANALOG_PADS = `NUM_ANALOG_PADS;
@@ -108,6 +111,9 @@ assign phy_tx3_v   = bidir_PAD[11];
 assign phy_tx4     = bidir_PAD[13:12];
 assign phy_tx4_v   = bidir_PAD[14];
 
+// JTAG
+wire tck, tms, tdi, tdo; 
+
 chip_top chip_top (
     `ifdef USE_POWER_PINS
     .VDD(VDD),
@@ -126,7 +132,12 @@ chip_top chip_top (
         
 	.input_PAD(input_PAD), 
 	.bidir_PAD(bidir_PAD),
-	.analog_PAD(analog_PAD)
+	.analog_PAD(analog_PAD), 
+
+	.tck_PAD(tck), 
+	.tms_PAD(tms), 
+	.tdi_PAD(tdi), 
+	.tdo_PAD(tdo)	
 );
 
 endmodule

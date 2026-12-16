@@ -32,6 +32,7 @@ DESIGN_NAME: chip_top
 VERILOG_FILES:
 - dir::../src/chip_top.sv
 - dir::../src/chip_core.sv
+- dir::../src/sync_rst.v
 - dir::../src/coffeepot/src/coffeepot.v
 - dir::../src/coffeepot/src/aiguilleur.v
 - dir::../src/coffeepot/src/mac_addr_table.v
@@ -51,6 +52,10 @@ VERILOG_FILES:
 - dir::../src/coldbrew/src/mac_conf.v
 - dir::../src/coldbrew/src/mac_rx.v
 - dir::../src/coldbrew/src/mac_tx.v
+- dir::../src/jtag/src/jtag.v
+- dir::../src/jtag/src/ir.v
+- dir::../src/jtag/src/bsc.v
+- dir::../src/jtag/src/bsc_inner.v
 
 # Synth directived for timing debug 
 SYNTH_AUTONAME: true 
@@ -156,7 +161,7 @@ PNR_EXCLUDED_CELL_FILE: dir::pnr_exclude.cells
 
 RUN_POST_GRT_DESIGN_REPAIR: True
 RUN_POST_GPL_DESIGN_REPAIR: True
-#DESIGN_REPAIR_MAX_SLEW_PCT: 10
+DESIGN_REPAIR_MAX_SLEW_PCT: 25
 DESIGN_REPAIR_MAX_CAP_PCT: 30
 
 # Get a bit more aggressive with the density

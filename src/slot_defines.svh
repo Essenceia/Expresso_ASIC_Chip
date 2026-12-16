@@ -57,7 +57,7 @@
 
 // Signal pads
 `define NUM_INPUT_PADS 20
-`define NUM_BIDIR_PADS 25
+`define NUM_BIDIR_PADS 21
 `define NUM_ANALOG_PADS 1
 
 `endif
