@@ -72,6 +72,7 @@ wire [NUM_BIDIR_PADS-1:0] bidir_input_unused;
 // JTAG TAP
 localparam UREG_ADDR_W = 4; 
 localparam UREG_DATA_W = 16; 
+
 // scan chain, todo
 wire sc_en, sc_tdi, sc_tdo; 
 // probe internal registers 
@@ -211,6 +212,9 @@ coldbrew #(.PHY_W(2), .HAS_TX_PHASE(0), .DEFAULT_MAC(COLDBREW_MAC)) m_coldbrew(
 	.phy_tx_o(phy_tx[PHY_W*PORT_CNT-1-:PHY_W])
 );
 
+assign sc_tdo = 1'b0; // TODO connect
+assign ureg_data = {UREG_DATA_W{1'b0}}; // TODO connect
+ 
 jtag #(
 	.VERSION_NUM(4'h3),
 	.PART_NUM(16'hcafe),

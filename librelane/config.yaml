@@ -32,6 +32,7 @@ DESIGN_NAME: chip_top
 VERILOG_FILES:
 - dir::../src/chip_top.sv
 - dir::../src/chip_core.sv
+- dir::../src/sync_rst.v
 - dir::../src/coffeepot/src/coffeepot.v
 - dir::../src/coffeepot/src/aiguilleur.v
 - dir::../src/coffeepot/src/mac_addr_table.v
@@ -51,6 +52,10 @@ VERILOG_FILES:
 - dir::../src/coldbrew/src/mac_conf.v
 - dir::../src/coldbrew/src/mac_rx.v
 - dir::../src/coldbrew/src/mac_tx.v
+- dir::../src/jtag/src/jtag.v
+- dir::../src/jtag/src/ir.v
+- dir::../src/jtag/src/bsc.v
+- dir::../src/jtag/src/bsc_inner.v
 
 # Synth directived for timing debug 
 SYNTH_AUTONAME: true 

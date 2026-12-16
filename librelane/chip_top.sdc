@@ -86,7 +86,17 @@ set ::env(OUTPUT_CLOCK_TX) $clock_port
 
 read_sdc $::env(DESIGN_DIR)/../src/coldbrew/src/lan8720a.sdc
 
+# JTAG TAP 
+set ::env(TCK_PORT) [get_pins tck_pad/PAD]
+set ::env(TMS_PORT) [get_pins tms_pad/PAD]
+set ::env(TDI_PORT) [get_pins tdi_pad/PAD]
+set ::env(TDO_PORT) [get_pins tdo_pad/PAD]
+
 read_sdc $::env(DESIGN_DIR)/../src/jtag/src/jlink.sdc
+
+# CDC constraints
+# Apply RTL-inserted false path constraints (setup/hold only, still constrain slew)
+set_false_path -setup -hold -through [get_pins *.m_magic_falsepath_anchor/Z]
 
 if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL_CLOCKS) } {
     unset_propagated_clock [all_clocks]
