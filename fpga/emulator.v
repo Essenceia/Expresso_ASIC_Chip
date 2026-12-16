@@ -32,10 +32,10 @@ module emulator #(
 );
 wire [4:0] uo_out_unused; 
 
-wire clk_ibuf, clk_pll, clk_pll_feedback, clk;
+wire clk_ibuf, clk_pll, clk_pll_feedback; 
+(* keep, dont_touch *) wire clk;
 wire pll_lock;
 reg  pll_lock_q;
-wire ena;
 wire rst_n_async;
 wire rst_n;
  
@@ -84,24 +84,30 @@ BUFG m_bufg_clk(
 /* debug leds */
 assign led_o[0] = rst_n_async;
 assign led_o[1] = tx_phase_async;
-assign led_o[2] = ena;
+assign led_o[2] = rst_n;
 assign led_o[3] = clk;
 assign led_o[4] = pll_lock_q; 
 
-assign led_o[15:5] = 11'd0;
+// phy tx 
+assign led_o[5] = phy_tx_v_o; 
+assign led_o[6] = phy_tx_o[0]; 
+assign led_o[7] = phy_tx_o[1]; 
+
+// jtag
+assign led_o[8] = tck_i; 
+assign led_o[9] = tdi_i; 
+assign led_o[10] = tms_i; 
+assign led_o[11] = tdo_o; 
+assign led_o[12] = tdo; 
+assign led_o[13] = tdo_en; 
+
+assign led_o[15:14] = 2'd0;
 
 assign unused_o = {4'h0, 1'b1, {7{1'b1}}}; // an, dp, seg
 
 /* switch, okay with bounce */
 assign rst_n_async      = switch_i[0];
 assign tx_phase_async = switch_i[1];
-
-debounce m_switch_debounce(
-	.clk(clk),
-	.rst_async(~rst_n_async),
-	.switch_i(switch_i[2]),
-	.switch_o(ena)
-);
 
 always @(posedge clk or negedge rst_n_async) begin
 	if (~rst_n_async) begin
@@ -140,7 +146,7 @@ coldbrew #(.PHY_W(2), .HAS_TX_PHASE(0), .DEFAULT_MAC(COLDBREW_MAC)) m_coldbrew(
 	.phy_tx_o(phy_tx_o)
 );
 
-wire tdo, tdo_en; 
+(* MARK_DEBUG = "true" *) wire tdo, tdo_en; 
 assign tdo_o = tdo & tdo_en; 
 
 localparam UREG_ADDR_W = 4; 

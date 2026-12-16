@@ -55,7 +55,7 @@ set_property -dict { PACKAGE_PIN C16  IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PUL
 #set_property -dict { PACKAGE_PIN P17   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLDOWN true } [get_ports {phy_tx_o[1]}];
 #set_property -dict { PACKAGE_PIN R18   IOSTANDARD LVCMOS33 DRIVE 16 SLEW FAST PULLDOWN true } [get_ports {phy_tx_v_o}];
 set_property -dict { PACKAGE_PIN K17   IOSTANDARD LVCMOS33  } [get_ports {tdi_i}];#Sch name = JC1
-set_property -dict { PACKAGE_PIN M18  IOSTANDARD LVCMOS33 PULLDOWN true } [get_ports {tck_i}];#Sch name = JC2
+set_property -dict { PACKAGE_PIN M18   IOSTANDARD LVCMOS33 PULLUP true } [get_ports {tck_i}];#Sch name = JC2
 set_property -dict { PACKAGE_PIN N17   IOSTANDARD LVCMOS33  } [get_ports {tms_i}];#Sch name = JC3
 set_property -dict { PACKAGE_PIN P18   IOSTANDARD LVCMOS33  } [get_ports {tdo_o}];#Sch name = JC4
 
