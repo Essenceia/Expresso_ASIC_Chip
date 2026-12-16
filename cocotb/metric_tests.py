@@ -27,4 +27,15 @@ async def test_metrics_simple(dut, addr_w:int = 4, eth_cnt: int = 5, eth_reg_cnt
 			ureg_data_w = 16, validate_addr = False, first_user_reg_read = (addr == 0))
 		if (check):
 			assert read_reg == exp_data , f"Missmatch for addr {addr}:\ngot {read_reg}\nexp {exp_data}"
-			
+
+
+async def rst_jtag_tap(dut): 
+	await jtag_utils.rst_jtag_tap(dut) 
+	
+async def read_metric_reg(dut, addr : int, first_user_reg_read: bool, addr_w:int = 4, eth_cnt: int = 5, eth_reg_cnt: int = 2): 
+	unit_addr = int(addr / eth_reg_cnt)
+	reg_addr = addr % eth_reg_cnt	
+	res = await jtag_utils.scan_user_reg(dut, unit_addr, reg_addr, eth_cnt, reg_cnt = eth_reg_cnt, 
+			ureg_data_w = 16, validate_addr = True, first_user_reg_read = first_user_reg_read)
+	return res
+		

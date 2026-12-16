@@ -35,6 +35,8 @@ TCK_UNIT="ns"
 JTAG_TAP_PART_ID_V = 0x3 
 JTAG_TAP_PART_ID_P = 0xcafe
 JTAG_TAP_PART_ID_M = 0x6b
+
+PORT_CNT = 5 
  
 import time
 import sys
@@ -209,6 +211,39 @@ async def jtag_metrics_simple(dut):
 	await start_up_jtag(dut)
 	set_phy_rx_idle(dut) 
 	await metric_tests.test_metrics_simple(dut)
+
+@cocotb.test(skip=True if GATES else False)
+async def metric_random_inc(dut):
+	prev_addr = 0 
+	reg_models = [0] * (PORT_CNT*2)
+
+	await start_up(dut) 
+	await start_up_jtag(dut) 
+	set_phy_rx_idle(dut) 
+
+	# broadcast packets in parallel to guaranty traffic
+	switch_traffic = cocotb.start_soon(coffeepot_tests.simple_unicast_test_sequence(dut))
+
+	coldbrew_module = dut.chip_top.i_chip_core.m_coldbrew
+	beacon_traffic = cocotb.start_soon(coldbrew_tests.update_eth_config_sequence(dut, coldbrew_module, phy_idx = coldbrew_phy))
+
+	for i in range(0, 25):
+		next_addr = random.randint(0, PORT_CNT*2)
+		if i == 0:
+			await metric_tests.rst_jtag_tap(dut)
+		reg = await metric_tests.read_metric_reg(dut, next_addr, first_user_reg_read = (i == 0))
+
+		assert reg >= reg_models[prev_addr]
+		
+		reg_models[prev_addr] = reg	
+		prev_addr = next_addr 
+
+	await switch_traffic
+	await beacon_traffic
+
+	# validate not 0 
+	assert(sum(reg_models))
+			
 
 def chip_top_runner():
 
