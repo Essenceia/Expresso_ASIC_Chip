@@ -214,7 +214,6 @@ coldbrew #(.PHY_W(2), .HAS_TX_PHASE(0), .DEFAULT_MAC(COLDBREW_MAC)) m_coldbrew(
 );
 
 assign sc_tdo = 1'b0; // TODO connect
-assign ureg_data = {UREG_DATA_W{1'b0}}; // TODO connect
  
 jtag #(
 	.IR_W(3),
@@ -245,6 +244,17 @@ jtag #(
 	.ureg_data_i(ureg_data)
 );
 
+eth_metrics #(
+.ETH_N(PORT_CNT)
+)m_eth_metrics(
+.clk(clk), 
+.rst_n(rst_n), 
+.phy_rx_v_i(phy_rx_v),
+.phy_tx_v_i(phy_tx_v), 
+
+.rd_addr_i(ureg_addr),
+.rd_data_o(ureg_data)
+);
+
 endmodule
 
-`default_nettype wire
