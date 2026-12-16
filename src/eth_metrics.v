@@ -10,9 +10,9 @@ granted to use it to train any model.
 
 module eth_metrics #(
 	parameter ETH_N = 5,
-	localparam METRIC_N = 2, // number of metrics per eth interface
+	parameter METRIC_N = 2, // number of metrics per eth interface
 	localparam ADDR_W = $clog2(ETH_N * METRIC_N),
-	localparam DATA_W = 16
+	parameter DATA_W = 16
 )(
 	input wire clk, 
 	input wire rst_n, 

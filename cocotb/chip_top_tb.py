@@ -196,6 +196,18 @@ async def jtag_random(dut):
 	await start_up_jtag(dut) 
 	await jtag_tests.test_random(dut, exp_v = JTAG_TAP_PART_ID_V, exp_p = JTAG_TAP_PART_ID_P, exp_m = JTAG_TAP_PART_ID_M) 
 
+
+def set_phy_rx_idle(dut):  
+	for idx in range(0, PHY_NUM):
+		dut[f"phy_rx{idx}_v"].value = "0"
+
+@cocotb.test(skip=True if GATES else False)
+async def jtag_metrics_simple(dut): 
+	await start_up(dut)
+	await start_up_jtag(dut)
+	set_phy_rx_idle(dut) 
+	await jtag_tests.test_metrics_simple(dut)
+
 def chip_top_runner():
 
 	proj_path = Path(__file__).resolve().parent
@@ -226,6 +238,7 @@ def chip_top_runner():
 		sources.append(proj_path / "../src/chip_top.sv")
 		sources.append(proj_path / "../src/chip_core.sv")
 		sources.append(proj_path / "../src/sync_rst.v")
+		sources.append(proj_path / "../src/eth_metrics.v")
 
 		# coffeepot		
 		coffeepot_path = proj_path / "../src/coffeepot/src"

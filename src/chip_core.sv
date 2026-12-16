@@ -21,6 +21,8 @@ module chip_core #(
 	localparam SWITCH_PORT_CNT = PORT_CNT - 1,
 	localparam PHY_W           = 2,
 
+	localparam ETH_METRIC_CNT  = 2, 
+
 	localparam MAC_W = 48,
 	parameter [MAC_W-1:0] COLDBREW_MAC = 48'h0090CF00CAFE 
 	)(
@@ -71,7 +73,7 @@ localparam RMII_OUT_W = 3;
 wire [NUM_BIDIR_PADS-1:0] bidir_input_unused; 
 
 // JTAG TAP
-localparam UREG_ADDR_W = 4; 
+localparam UREG_ADDR_W = $clog2(ETH_METRIC_CNT * PORT_CNT); 
 localparam UREG_DATA_W = 16; 
 
 // scan chain, todo
@@ -245,15 +247,17 @@ jtag #(
 );
 
 eth_metrics #(
-.ETH_N(PORT_CNT)
+	.ETH_N(PORT_CNT), 
+	.METRIC_N(ETH_METRIC_CNT),
+	.DATA_W(UREG_DATA_W)
 )m_eth_metrics(
-.clk(clk), 
-.rst_n(rst_n), 
-.phy_rx_v_i(phy_rx_v),
-.phy_tx_v_i(phy_tx_v), 
-
-.rd_addr_i(ureg_addr),
-.rd_data_o(ureg_data)
+	.clk(clk), 
+	.rst_n(rst_n), 
+	.phy_rx_v_i(phy_rx_v),
+	.phy_tx_v_i(phy_tx_v), 
+	
+	.rd_addr_i(ureg_addr),
+	.rd_data_o(ureg_data)
 );
 
 endmodule
