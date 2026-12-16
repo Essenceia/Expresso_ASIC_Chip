@@ -50,7 +50,8 @@ module chip_core #(
 	input  wire tck, 
 	input  wire tms_i, 
 	input  wire tdi_i, 
-	output wire tdo_o
+	output wire tdo_o,
+	output wire tdo_en_o
 );
 /* Coffeepot 
 100Mbps Ethernet switch ASIC */ 
@@ -228,6 +229,7 @@ jtag #(
 	.tdi_i (tdi_i), 
 	.trst_i(~rst_n),
 	.tdo_o (tdo_o), 
+	.tdo_en_o(tdo_en_o),
 
 	.bsc_shift_o  (bsc_shift), 
 	.bsc_capture_o(bsc_capture), 

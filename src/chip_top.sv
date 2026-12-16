@@ -247,6 +247,7 @@ module chip_top #(
 
 	// JTAG pads are pull-up
 	wire tck_PAD2CORE, tms_PAD2CORE, tdi_PAD2CORE, tdo_PAD2CORE;  
+	wire tdo_oe; 
 	(* keep *)
 	`gf180mcu_xxx_io__in_s tck_pad (
 	    `ifdef USE_POWER_PINS
@@ -287,7 +288,7 @@ module chip_top #(
 	    `endif        
    
 	    .A   (tdo_PAD2CORE),
-	    .OE  (1'b1),
+	    .OE  (tdo_oe),
 	    .Y   (tdo_pad_bidir_in_unused),
 	    .PAD (tdo_PAD),
 	    
@@ -296,7 +297,7 @@ module chip_top #(
 	    .IE  (1'b0),
 
 	    .PU  (1'b0), // not using input functionality
-	    .PD  (1'b0)
+	    .PD  (1'b0)  // have dissabled value be Z
 	);
 	
 	// Core design
@@ -331,7 +332,8 @@ module chip_top #(
 		.tck(tck_PAD2CORE), 
 		.tms_i(tms_PAD2CORE), 
 		.tdi_i(tdi_PAD2CORE), 
-		.tdo_o(tdo_PAD2CORE)
+		.tdo_o(tdo_PAD2CORE),
+		.tdo_en_o(tdo_oe)
 	);
 	
 	// Do not remove, necessary for tapeout
