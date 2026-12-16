@@ -54,11 +54,6 @@ async def start_clock(dut):
 	clock = Clock(dut.clk, CLK_PERIOD, CLK_UNIT)
 	return cocotb.start_soon(clock.start()) 
 
-async def start_jtag_clock(dut):
-	tck = Clock(dut.tck, TCK_PERIOD, TCK_UNIT)
-	return cocotb.start_soon(tck.start()) 
-
-
 def set_random_seed():
 	if "SEED" in os.environ:
 		seed = int(os.environ["SEED"].lower().strip())
@@ -162,11 +157,22 @@ async def coldbrew_update_eth_config(dut):
 	await coldbrew_tests.update_eth_config_sequence(dut, coldbrew_module, phy_idx = coldbrew_phy)
 
 # JTAG TAP test
+async def start_jtag_clock(dut):
+	tck = Clock(dut.tck, TCK_PERIOD, TCK_UNIT)
+	return cocotb.start_soon(tck.start()) 
+
+async def start_up_jtag(dut):
+	# pull ups
+	dut.tck.value = 1
+	dut.tdi.value = 1  
+	dut.tms.value = 1
+	await start_jtag_clock(dut) 
+
 @cocotb.test()
 async def jtag_test_idcode(dut): 
 	await start_up(dut)
-	await start_jtag_clock(dut) 
-	await jtag_tests.test_idcode(dut) 
+	await start_up_jtag(dut) 
+	await jtag_tests.test_idcode(dut, exp_v = 0x3, exp_p = 0xcafe, exp_m = 0x6b) 
 
 def chip_top_runner():
 

@@ -216,6 +216,7 @@ assign sc_tdo = 1'b0; // TODO connect
 assign ureg_data = {UREG_DATA_W{1'b0}}; // TODO connect
  
 jtag #(
+	.IR_W(3),
 	.VERSION_NUM(4'h3),
 	.PART_NUM(16'hcafe),
 	.MANIFACTURE_ID(11'h6b),// <-- the joke continues 
