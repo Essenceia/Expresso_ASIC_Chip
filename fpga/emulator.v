@@ -150,7 +150,10 @@ coldbrew #(.PHY_W(2), .HAS_TX_PHASE(0), .DEFAULT_MAC(COLDBREW_MAC)) m_coldbrew(
 assign tdo_o = tdo & tdo_en; 
 
 localparam UREG_ADDR_W = 4; 
-localparam UREG_DATA_W = 8; 
+localparam UREG_DATA_W = 16; 
+
+wire [UREG_ADDR_W-1:0] ureg_addr; 
+wire [UREG_DATA_W-1:0] ureg_data; 
 
 jtag #(
 	.IR_W(3),
@@ -177,8 +180,23 @@ jtag #(
 	.sc_tdi_o(), 
 	.sc_tdo_i(1'bX), 
 	
-	.ureg_addr_o(), 
-	.ureg_data_i({UREG_DATA_W{1'bX}})
+	.ureg_addr_o(ureg_addr), 
+	.ureg_data_i(ureg_data)
 );
+
+eth_metrics #(
+	.ETH_N(5), 
+	.METRIC_N(2),
+	.DATA_W(UREG_DATA_W)
+)m_eth_metrics(
+	.clk(clk), 
+	.rst_n(rst_n), 
+	.phy_rx_v_i({phy_rx_v_i, 4'b0}),
+	.phy_tx_v_i({phy_tx_v_o, 4'b0}), 
+	
+	.rd_addr_i(ureg_addr),
+	.rd_data_o(ureg_data)
+);
+
 
 endmodule

@@ -24,6 +24,7 @@ if { $use_gates } {
 	read_verilog -sv $src_path/chip_top.sv
 	read_verilog -sv $src_path/chip_core.sv
 	read_verilog -sv $src_path/sync_rst.v
+	read_verilog -sv $src_path/eth_metrics.v
 	read_verilog -sv $src_path/coffeepot/src/coffeepot.v
 	read_verilog -sv $src_path/coffeepot/src/aiguilleur.v
 	read_verilog -sv $src_path/coffeepot/src/mac_addr_table.v
