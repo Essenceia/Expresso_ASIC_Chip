@@ -33,6 +33,7 @@ VERILOG_FILES:
 - dir::../src/chip_top.sv
 - dir::../src/chip_core.sv
 - dir::../src/sync_rst.v
+- dir::../src/eth_metrics.v
 - dir::../src/coffeepot/src/coffeepot.v
 - dir::../src/coffeepot/src/aiguilleur.v
 - dir::../src/coffeepot/src/mac_addr_table.v
