@@ -112,7 +112,9 @@ Info : Listening on port 4445 for telnet connections
 ...
 ```
 
-## Improvements on v1 
+## Second version v1.1
+
+Improvements over v1.0:  
 
 - Addied JTAG TAP 
 - Added networking performance moritors, accessible though JTAG TAP
