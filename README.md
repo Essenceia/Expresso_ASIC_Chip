@@ -7,9 +7,6 @@ The first generation of this fully open source chip was sponsored by [wafer.spac
 and is part of their second multi-project wafer run. I am deeply grateful for their 
 support and this chip might not have existed without them. 
 
-The second generation of the switch was submitted to [wafer.space](https://wafer.space/) run3 but it
-is possible it might not be manifacuted. 
-
 This full chip is targeting the Global Foundries 180 nm process (`gf180mcu`), using the [open source `gf180mcuD` PDK](https://gf180mcu-pdk.readthedocs.io/en/latest/). 
 
 This is the default and preferred 1.94mm × 2.53mm floorplan configuration, targeting a package with 56 pads as well as the smallest `0p5x0p5` wafer.space slot.
@@ -122,6 +119,8 @@ Info : Listening on port 4445 for telnet connections
 - Improved timing and switch to 9-track foundary provided cells
 - Added missing IO constraints on beacon ethernet ports
 - Started consolidating FPGA emulation code into this repo 
+
+![switch 1.1](docs/switch_v1_1.png)
 
 ## Future improvements 
 
