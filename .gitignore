@@ -7,3 +7,5 @@ img/
 *.lyrdb
 *.swp
 log
+final/*
+!final/chip_top.oas
