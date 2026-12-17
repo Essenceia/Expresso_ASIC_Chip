@@ -228,7 +228,7 @@ async def metric_random_inc(dut):
 	beacon_traffic = cocotb.start_soon(coldbrew_tests.update_eth_config_sequence(dut, coldbrew_module, phy_idx = coldbrew_phy))
 
 	for i in range(0, 25):
-		next_addr = random.randint(0, PORT_CNT*2)
+		next_addr = random.randint(0, PORT_CNT*2 - 1)
 		if i == 0:
 			await metric_tests.rst_jtag_tap(dut)
 		reg = await metric_tests.read_metric_reg(dut, next_addr, first_user_reg_read = (i == 0))
