@@ -2,9 +2,13 @@
 
 Fully open source Ethernet focused ASIC chip featuring a 
 100Mbps capable cut-through, unmanaged, Ethernet switch. 
-This fully open source chip was sponsored by [wafer.space](https://wafer.space/) 
+
+The first generation of this fully open source chip was sponsored by [wafer.space](https://wafer.space/) 
 and is part of their second multi-project wafer run. I am deeply grateful for their 
 support and this chip might not have existed without them. 
+
+The second generation of the switch was submitted to [wafer.space](https://wafer.space/) run3 but it
+is possible it might not be manifacuted. 
 
 This full chip is targeting the Global Foundries 180 nm process (`gf180mcu`), using the [open source `gf180mcuD` PDK](https://gf180mcu-pdk.readthedocs.io/en/latest/). 
 
@@ -47,6 +51,77 @@ The pin mapping on this `0p5x0p5` slot was specifically designed for unobstructe
 ![lan](/docs/lan8720a_pinout.png) 
 
 Although it might sound at first like narrow targeting of a single part this mapping would also be compatible with the other RMII parts like the `KSZ8081RNA/RND`.
+
+## JTAG and debug 
+
+This design embeds a JTAG for debugging the switch status by probing into performance monitor registers.
+This can be used to helping identify PCB and packaging issues using a boundary scan.
+
+This JTAG TAP was designed to operate at `4 MHz`, has idcode `0x3cafe0d7`.
+
+Its instruction register length is `3`, and implements the following instructions:
+
+| Instruction | Opcode | Description |
+|---|---|---|
+| `EXTEST` | `0x0` | Boundary scan |
+| `IDCODE` | `0x1` | Reads JTAG TAP identifier |
+| `SAMPLE_PRELOAD` | `0x2` | Boundary scan |
+| `USER_REG` | `0x3` | Probe internal registers |
+| `BYPASS` | `0x7` | Set the TAP in bypass mode |
+
+All four standard instructions `EXTEST`, `IDCODE`, `SAMPLE_PRELOAD`, `BYPASS` conform to the standard behavior.
+
+## Quickstart
+
+For quickly getting started, use the utilities provided in `jtag/openocd.cfg`.
+
+Given this default config assumes you are using a `jlink`, and this might not be the adapter you are using, you may need to update the adapter by including your probe's config file:
+```
+source [find interface/jlink.cfg]
+```
+
+### Usage 
+
+Run using : 
+```
+openocd -f jtag/openocd.cfg
+```
+
+Expected output:
+```
+Open On-Chip Debugger 0.12.0+dev-02171-g11dc2a288 (2025-11-23-19:25)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+Info : J-Link V10 compiled Jan 30 2023 11:28:07
+Info : Hardware version: 10.10
+Info : VTarget = 3.380 V
+Info : clock speed 4000 kHz
+Info : JTAG tap: switch.tap tap/device found: 0x3cafe0d7 (mfg: 0x06b (Transwitch), part: 0xcafe, ver: 0x3)
+Warn : gdb services need one or more targets defined
+idcode : 3cafe0d7
+read monitor internal PHY0 register 0 : 0x0000 - packet received count
+read monitor internal PHY0 register 1 : 0x0000 - packet sent count
+read monitor internal PHY1 register 0 : 0x0000 - packet received count
+read monitor internal PHY1 register 1 : 0x0000 - packet sent count
+read monitor internal PHY2 register 0 : 0x0000 - packet received count
+read monitor internal PHY2 register 1 : 0x0000 - packet sent count
+read monitor internal PHY3 register 0 : 0x0000 - packet received count
+read monitor internal PHY3 register 1 : 0x0000 - packet sent count
+read monitor internal PHY4 register 0 : 0x109e - packet received count
+read monitor internal PHY4 register 1 : 0x01e6 - packet sent count
+Info : Listening on port 6667 for tcl connections
+Info : Listening on port 4445 for telnet connections
+...
+```
+
+## Improvements on v1 
+
+- Addied JTAG TAP 
+- Added networking performance moritors, accessible though JTAG TAP
+- Improved timing and switch to 9-track foundary provided cells
+- Added missing IO constraints on beacon ethernet ports
+- Started consolidating FPGA emulation code into this repo 
 
 ## Future improvements 
 
